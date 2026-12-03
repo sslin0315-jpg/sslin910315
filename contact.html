@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聯絡我們 | AURA STUDIO</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">AURA<span>.</span>STUDIO</a>
+      <nav>
+        <ul>
+          <li><a href="index.html">首頁</a></li>
+          <li><a href="about.html">關於我們</a></li>
+          <li><a href="contact.html" class="active">聯絡我們</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div style="margin-bottom: 3rem;">
+      <span class="badge">Contact Us</span>
+      <h1 class="section-title" style="font-size: 2.4rem;">開始您的下一個專案</h1>
+      <p class="section-subtitle" style="margin-bottom: 0;">
+        填寫下方表單告訴我們您的需求，系統將自動寄送通知並於 1 個工作天內與您聯繫。
+      </p>
+    </div>
+
+    <div class="contact-wrapper">
+      <div>
+        <div class="contact-info-item">
+          <h4>電子信箱</h4>
+          <p>hello@aurastudio.example.com</p>
+        </div>
+        <div class="contact-info-item">
+          <h4>工作室地點</h4>
+          <p>新北市板橋區文化路一段 100 號 8 樓</p>
+        </div>
+        <div class="contact-info-item">
+          <h4>服務時間</h4>
+          <p>週一至週五 09:30 – 18:30</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <form id="contactForm">
+          <div class="form-group">
+            <label for="name">您的姓名 *</label>
+            <input type="text" id="name" name="name" placeholder="王小明" required />
+          </div>
+
+          <div class="form-group">
+            <label for="email">電子信箱 *</label>
+            <input type="email" id="email" name="email" placeholder="name@example.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="subject">諮詢項目 *</label>
+            <select id="subject" name="subject" required>
+              <option value="品牌與網站設計">品牌與網站設計</option>
+              <option value="前端工程開發">前端工程開發</option>
+              <option value="系統串接與自動化">系統串接與自動化</option>
+              <option value="其他合作洽談">其他合作洽談</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="message">需求說明 *</label>
+            <textarea id="message" name="message" placeholder="請簡述您的專案需求、預計時程或預算範圍..." required></textarea>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="width: 100%;">
+            送出訊息
+          </button>
+
+          <div id="statusMessage" class="status-message"></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 AURA STUDIO. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ⚠️ 請將下方網址替換為您部署後的 Google Apps Script 網頁應用程式網址 (Web App URL)
+    const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec";
+
+    const form = document.getElementById("contactForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMessage = document.getElementById("statusMessage");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      if (SCRIPT_URL.includes("YOUR_SCRIPT_ID")) {
+        statusMessage.className = "status-message error";
+        statusMessage.textContent = "尚未設定 Google Apps Script 網址！請先完成 GAS 部署並填入 SCRIPT_URL。";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "傳送中...";
+      statusMessage.className = "status-message";
+      statusMessage.style.display = "none";
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        subject: document.getElementById("subject").value,
+        message: document.getElementById("message").value.trim()
+      };
+
+      try {
+        // 使用 text/plain 避免瀏覽器發送 CORS OPTIONS 預檢請求，確保穩定寫入 GAS
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (result.status === "success") {
+          statusMessage.className = "status-message success";
+          statusMessage.textContent = "感謝您的來信！我們已收到您的訊息，將盡快與您聯繫。";
+          form.reset();
+        } else {
+          throw new Error(result.message || "傳送失敗");
+        }
+      } catch (error) {
+        statusMessage.className = "status-message error";
+        statusMessage.textContent = "發送時發生錯誤，請稍後再試或直接透過 Email 聯繫我們。";
+        console.error("Form submission error:", error);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "送出訊息";
+      }
+    });
+  </script>
+</body>
+</html>
